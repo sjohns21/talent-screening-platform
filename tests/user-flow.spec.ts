@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+test.describe.configure({ mode: 'serial' });
+
 test.describe('Complete User Flow', () => {
   const testEmail = `test-${Date.now()}@example.com`;
   const testPassword = 'TestPassword123!';
@@ -93,11 +95,14 @@ Responsibilities:
     await page.waitForURL('/dashboard');
     await page.click('.cursor-pointer');
 
-    // Generate criteria
-    await page.click('text=Generate Criteria');
+    // Wait for page to fully load
+    await page.waitForLoadState('networkidle');
 
-    // Wait for criteria to appear
-    await page.waitForSelector('text=Evaluation Criteria', { timeout: 30000 });
+    // Generate criteria
+    await page.click('button:has-text("Generate Criteria")');
+
+    // Wait for criteria generation (this can take time with OpenAI)
+    await page.waitForSelector('.border-l-4.border-blue-500', { timeout: 60000 });
 
     // Should show 8 criteria points
     const criteriaElements = await page.locator('.border-l-4.border-blue-500').count();
@@ -113,11 +118,14 @@ Responsibilities:
     await page.waitForURL('/dashboard');
     await page.click('.cursor-pointer');
 
-    // Generate voice questions
-    await page.click('text=Generate Questions');
+    // Wait for page to fully load
+    await page.waitForLoadState('networkidle');
 
-    // Wait for questions to appear
-    await page.waitForSelector('text=Voice Interview Questions', { timeout: 30000 });
+    // Generate voice questions
+    await page.click('button:has-text("Generate Questions")');
+
+    // Wait for questions generation (this can take time with OpenAI)
+    await page.waitForSelector('ol li', { timeout: 60000 });
 
     // Should show questions in a list
     const questionElements = await page.locator('ol li').count();
@@ -150,7 +158,7 @@ Responsibilities:
     await candidatePage.click('button[type="submit"]');
 
     // Should show success message
-    await expect(candidatePage.locator('text=Application Submitted')).toBeVisible();
+    await expect(candidatePage.locator('h3:has-text("Application Submitted")')).toBeVisible();
   });
 
   test('User can score a resume', async ({ page }) => {

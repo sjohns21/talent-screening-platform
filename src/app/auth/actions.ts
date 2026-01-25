@@ -14,13 +14,21 @@ export async function signup(formData: FormData) {
       data: {
         full_name: formData.get('full_name') as string,
       },
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback`,
     },
   };
 
-  const { error } = await supabase.auth.signUp(data);
+  const { data: signUpData, error } = await supabase.auth.signUp(data);
 
   if (error) {
     return { error: error.message };
+  }
+
+  // Check if email confirmation is required
+  if (signUpData.user && !signUpData.session) {
+    return {
+      error: 'Please check your email to confirm your account before signing in.'
+    };
   }
 
   revalidatePath('/', 'layout');
