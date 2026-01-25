@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import { nanoid } from 'nanoid';
 
 interface RouteParams {
@@ -39,7 +40,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     const voiceLinkId = nanoid(16);
     const voiceUrl = `${process.env.NEXT_PUBLIC_APP_URL}/voice-interview/${voiceLinkId}`;
 
-    const { error } = await supabase
+    // Use service client to bypass RLS for updating submission (admin operation)
+    const serviceClient = createServiceClient();
+    const { error } = await serviceClient
       .from('submissions')
       .update({
         voice_interview_link_id: voiceLinkId,

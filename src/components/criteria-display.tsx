@@ -38,12 +38,34 @@ export function CriteriaDisplay({ jobId, criteria }: CriteriaDisplayProps) {
     }
   }
 
+  // Handle non-array criteria and extract from different formats
+  let criteriaArray: CriteriaPoint[] | null = null;
+
+  if (Array.isArray(criteria)) {
+    criteriaArray = criteria;
+  } else if (criteria && typeof criteria === 'object') {
+    // Check for common property names
+    const obj = criteria as any;
+    if (Array.isArray(obj.criteria)) {
+      criteriaArray = obj.criteria;
+    } else if (Array.isArray(obj.evaluationCriteria)) {
+      criteriaArray = obj.evaluationCriteria;
+    } else {
+      // Find first array value
+      const values = Object.values(obj);
+      const arrayValue = values.find((v): v is CriteriaPoint[] => Array.isArray(v));
+      if (arrayValue) {
+        criteriaArray = arrayValue;
+      }
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Evaluation Criteria</CardTitle>
-          {!criteria && (
+          {!criteriaArray && (
             <Button onClick={generateCriteria} disabled={loading} size="sm">
               {loading ? 'Generating...' : 'Generate Criteria'}
             </Button>
@@ -51,9 +73,9 @@ export function CriteriaDisplay({ jobId, criteria }: CriteriaDisplayProps) {
         </div>
       </CardHeader>
       <CardContent>
-        {criteria ? (
+        {criteriaArray && criteriaArray.length > 0 ? (
           <div className="space-y-3">
-            {criteria.map((item, index) => (
+            {criteriaArray.map((item, index) => (
               <div key={index} className="border-l-4 border-blue-500 pl-4">
                 <h4 className="font-semibold text-sm">{item.criterion}</h4>
                 <p className="text-sm text-gray-600 mt-1">{item.description}</p>

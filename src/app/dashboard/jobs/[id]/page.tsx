@@ -8,6 +8,7 @@ import { JobActions } from '@/components/job-actions';
 import { SubmissionsList } from '@/components/submissions-list';
 import { CriteriaDisplay } from '@/components/criteria-display';
 import { VoiceQuestionsDisplay } from '@/components/voice-questions-display';
+import { CopyLinkButton } from '@/components/copy-link-button';
 
 interface JobPageProps {
   params: Promise<{ id: string }>;
@@ -85,14 +86,7 @@ export default async function JobPage({ params }: JobPageProps) {
                   </h3>
                   <p className="text-sm text-blue-700">{publicUrl}</p>
                 </div>
-                <Button
-                  onClick={() => {
-                    navigator.clipboard.writeText(publicUrl);
-                  }}
-                  variant="outline"
-                >
-                  Copy Link
-                </Button>
+                <CopyLinkButton url={publicUrl} />
               </div>
             </CardContent>
           </Card>

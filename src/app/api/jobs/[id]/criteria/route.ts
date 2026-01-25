@@ -29,6 +29,10 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     const criteria = await generateCriteria(job.description || '');
 
+    // Debug logging
+    console.log('Generated criteria:', JSON.stringify(criteria, null, 2));
+    console.log('Is array?', Array.isArray(criteria));
+
     const { error } = await supabase
       .from('jobs')
       .update({ criteria })

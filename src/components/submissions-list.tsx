@@ -47,6 +47,25 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
   const [sortColumn, setSortColumn] = useState<'name' | 'email' | 'resume_score' | 'voice_score'>('name');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
+  // Extract voice questions array from different formats
+  let voiceQuestionsArray: VoiceQuestion[] | null = null;
+  if (Array.isArray(voiceQuestions)) {
+    voiceQuestionsArray = voiceQuestions;
+  } else if (voiceQuestions && typeof voiceQuestions === 'object') {
+    const obj = voiceQuestions as any;
+    if (Array.isArray(obj.questions)) {
+      voiceQuestionsArray = obj.questions;
+    } else if (Array.isArray(obj.voiceQuestions)) {
+      voiceQuestionsArray = obj.voiceQuestions;
+    } else {
+      const values = Object.values(obj);
+      const arrayValue = values.find((v): v is VoiceQuestion[] => Array.isArray(v));
+      if (arrayValue) {
+        voiceQuestionsArray = arrayValue;
+      }
+    }
+  }
+
   async function scoreResume(submissionId: string) {
     if (!criteria) {
       toast.error('Please generate evaluation criteria first');
@@ -77,7 +96,7 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
   }
 
   async function sendVoiceInvite(submissionId: string) {
-    if (!voiceQuestions) {
+    if (!voiceQuestionsArray) {
       toast.error('Please generate voice interview questions first');
       return;
     }
@@ -128,9 +147,33 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
   }
 
   function calculateAverageScore(scores: ScorePoint[] | null): number {
-    if (!scores || scores.length === 0) return 0;
-    const sum = scores.reduce((acc, s) => acc + s.score, 0);
-    return sum / scores.length;
+    if (!scores) return 0;
+
+    // Handle different score formats
+    let scoresArray: ScorePoint[] = [];
+
+    if (Array.isArray(scores)) {
+      scoresArray = scores;
+    } else if (typeof scores === 'object') {
+      // Check for common property names
+      const obj = scores as any;
+      if (Array.isArray(obj.scores)) {
+        scoresArray = obj.scores;
+      } else if (Array.isArray(obj.resumeScores)) {
+        scoresArray = obj.resumeScores;
+      } else {
+        // Find first array value
+        const values = Object.values(obj);
+        const arrayValue = values.find((v): v is ScorePoint[] => Array.isArray(v));
+        if (arrayValue) {
+          scoresArray = arrayValue;
+        }
+      }
+    }
+
+    if (scoresArray.length === 0) return 0;
+    const sum = scoresArray.reduce((acc, s) => acc + s.score, 0);
+    return sum / scoresArray.length;
   }
 
   function handleSort(column: typeof sortColumn) {
@@ -239,7 +282,21 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
                   <TableCell>
                     {submission.resume_score ? (
                       <button
-                        onClick={() => setScoreDialog({ type: 'resume', scores: submission.resume_score! })}
+                        onClick={() => {
+                          // Extract scores array from different formats
+                          let scoresArray = submission.resume_score;
+                          if (!Array.isArray(scoresArray) && typeof scoresArray === 'object') {
+                            const obj = scoresArray as any;
+                            if (Array.isArray(obj.scores)) scoresArray = obj.scores;
+                            else if (Array.isArray(obj.resumeScores)) scoresArray = obj.resumeScores;
+                            else {
+                              const values = Object.values(obj);
+                              const arrayValue = values.find((v): v is ScorePoint[] => Array.isArray(v));
+                              if (arrayValue) scoresArray = arrayValue;
+                            }
+                          }
+                          setScoreDialog({ type: 'resume', scores: scoresArray as ScorePoint[] });
+                        }}
                         className="text-blue-600 hover:underline"
                       >
                         {resumeAvg.toFixed(1)}/10
@@ -251,7 +308,21 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
                   <TableCell>
                     {submission.voice_interview_score ? (
                       <button
-                        onClick={() => setScoreDialog({ type: 'voice', scores: submission.voice_interview_score! })}
+                        onClick={() => {
+                          // Extract scores array from different formats
+                          let scoresArray = submission.voice_interview_score;
+                          if (!Array.isArray(scoresArray) && typeof scoresArray === 'object') {
+                            const obj = scoresArray as any;
+                            if (Array.isArray(obj.scores)) scoresArray = obj.scores;
+                            else if (Array.isArray(obj.voiceScores)) scoresArray = obj.voiceScores;
+                            else {
+                              const values = Object.values(obj);
+                              const arrayValue = values.find((v): v is ScorePoint[] => Array.isArray(v));
+                              if (arrayValue) scoresArray = arrayValue;
+                            }
+                          }
+                          setScoreDialog({ type: 'voice', scores: scoresArray as ScorePoint[] });
+                        }}
                         className="text-blue-600 hover:underline"
                       >
                         {voiceAvg.toFixed(1)}/10
@@ -276,7 +347,7 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
                           size="sm"
                           variant="outline"
                           onClick={() => sendVoiceInvite(submission.id)}
-                          disabled={loading === submission.id || !voiceQuestions}
+                          disabled={loading === submission.id || !voiceQuestionsArray}
                         >
                           Invite to Voice Interview
                         </Button>

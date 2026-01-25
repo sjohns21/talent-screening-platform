@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -8,7 +8,8 @@ interface RouteParams {
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
-    const supabase = await createClient();
+    // Use service role client to bypass RLS for unauthenticated candidates
+    const supabase = createServiceClient();
     const body = await request.json();
     const { answers } = body;
 

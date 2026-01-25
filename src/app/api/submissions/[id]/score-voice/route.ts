@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 import { scoreVoiceInterview } from '@/lib/openai';
 
 interface RouteParams {
@@ -51,7 +52,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       job.criteria
     );
 
-    const { error } = await supabase
+    // Use service client to bypass RLS for updating scores (admin operation)
+    const serviceClient = createServiceClient();
+    const { error } = await serviceClient
       .from('submissions')
       .update({ voice_interview_score: scores })
       .eq('id', id);

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    // Use service role client to bypass RLS for unauthenticated candidates
+    const supabase = createServiceClient();
 
     const formData = await request.formData();
     const file = formData.get('file') as File;

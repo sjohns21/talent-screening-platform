@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/service';
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient();
+    // Use service role client to bypass RLS for unauthenticated candidates
+    const supabase = createServiceClient();
     const body = await request.json();
     const { job_id, candidate_email, candidate_name, resume_text, resume_file_url } = body;
 

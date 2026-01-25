@@ -26,7 +26,31 @@ export async function generateCriteria(jobDescription: string): Promise<Criteria
   if (!content) throw new Error('No response from OpenAI');
 
   const parsed = JSON.parse(content);
-  return parsed.criteria || parsed;
+
+  // Handle different response formats
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+
+  // Check common property names
+  if (parsed.criteria && Array.isArray(parsed.criteria)) {
+    return parsed.criteria;
+  }
+
+  if (parsed.evaluationCriteria && Array.isArray(parsed.evaluationCriteria)) {
+    return parsed.evaluationCriteria;
+  }
+
+  // If it's an object with array values, find the first array
+  const values = Object.values(parsed);
+  const arrayValue = values.find((v): v is CriteriaPoint[] => Array.isArray(v));
+
+  if (arrayValue) {
+    return arrayValue;
+  }
+
+  console.error('Unexpected OpenAI response format:', parsed);
+  throw new Error('Invalid response format from OpenAI');
 }
 
 export async function scoreResume(
@@ -53,7 +77,26 @@ export async function scoreResume(
   if (!content) throw new Error('No response from OpenAI');
 
   const parsed = JSON.parse(content);
-  return parsed.scores || parsed;
+
+  // Handle different response formats
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+
+  if (parsed.scores && Array.isArray(parsed.scores)) {
+    return parsed.scores;
+  }
+
+  // If it's an object with array values, find the first array
+  const values = Object.values(parsed);
+  const arrayValue = values.find((v): v is ScorePoint[] => Array.isArray(v));
+
+  if (arrayValue) {
+    return arrayValue;
+  }
+
+  console.error('Unexpected OpenAI response format:', parsed);
+  throw new Error('Invalid response format from OpenAI');
 }
 
 export async function generateVoiceQuestions(
@@ -79,7 +122,26 @@ export async function generateVoiceQuestions(
   if (!content) throw new Error('No response from OpenAI');
 
   const parsed = JSON.parse(content);
-  return parsed.questions || parsed;
+
+  // Handle different response formats
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+
+  if (parsed.questions && Array.isArray(parsed.questions)) {
+    return parsed.questions;
+  }
+
+  // If it's an object with array values, find the first array
+  const values = Object.values(parsed);
+  const arrayValue = values.find((v): v is VoiceQuestion[] => Array.isArray(v));
+
+  if (arrayValue) {
+    return arrayValue;
+  }
+
+  console.error('Unexpected OpenAI response format:', parsed);
+  throw new Error('Invalid response format from OpenAI');
 }
 
 export async function scoreVoiceInterview(
@@ -112,7 +174,26 @@ export async function scoreVoiceInterview(
   if (!content) throw new Error('No response from OpenAI');
 
   const parsed = JSON.parse(content);
-  return parsed.scores || parsed;
+
+  // Handle different response formats
+  if (Array.isArray(parsed)) {
+    return parsed;
+  }
+
+  if (parsed.scores && Array.isArray(parsed.scores)) {
+    return parsed.scores;
+  }
+
+  // If it's an object with array values, find the first array
+  const values = Object.values(parsed);
+  const arrayValue = values.find((v): v is ScorePoint[] => Array.isArray(v));
+
+  if (arrayValue) {
+    return arrayValue;
+  }
+
+  console.error('Unexpected OpenAI response format:', parsed);
+  throw new Error('Invalid response format from OpenAI');
 }
 
 export async function transcribeAudio(audioFile: File): Promise<string> {

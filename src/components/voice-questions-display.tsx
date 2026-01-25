@@ -38,12 +38,34 @@ export function VoiceQuestionsDisplay({ jobId, questions }: VoiceQuestionsDispla
     }
   }
 
+  // Handle non-array questions and extract from different formats
+  let questionsArray: VoiceQuestion[] | null = null;
+
+  if (Array.isArray(questions)) {
+    questionsArray = questions;
+  } else if (questions && typeof questions === 'object') {
+    // Check for common property names
+    const obj = questions as any;
+    if (Array.isArray(obj.questions)) {
+      questionsArray = obj.questions;
+    } else if (Array.isArray(obj.voiceQuestions)) {
+      questionsArray = obj.voiceQuestions;
+    } else {
+      // Find first array value
+      const values = Object.values(obj);
+      const arrayValue = values.find((v): v is VoiceQuestion[] => Array.isArray(v));
+      if (arrayValue) {
+        questionsArray = arrayValue;
+      }
+    }
+  }
+
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Voice Interview Questions</CardTitle>
-          {!questions && (
+          {!questionsArray && (
             <Button onClick={generateQuestions} disabled={loading} size="sm">
               {loading ? 'Generating...' : 'Generate Questions'}
             </Button>
@@ -51,9 +73,9 @@ export function VoiceQuestionsDisplay({ jobId, questions }: VoiceQuestionsDispla
         </div>
       </CardHeader>
       <CardContent>
-        {questions ? (
+        {questionsArray && questionsArray.length > 0 ? (
           <ol className="space-y-2 list-decimal list-inside">
-            {questions.map((item, index) => (
+            {questionsArray.map((item, index) => (
               <li key={index} className="text-sm">
                 {item.question}
               </li>
