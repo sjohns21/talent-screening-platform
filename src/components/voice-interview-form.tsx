@@ -103,7 +103,7 @@ export function VoiceInterviewForm({ submissionId, questions }: VoiceInterviewFo
       // Save answer
       const newAnswer = {
         question: questions[currentQuestion].question,
-        audio_url: url,
+        audioUrl: url,
         transcription,
       };
 

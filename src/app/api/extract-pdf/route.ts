@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import pdf from 'pdf-parse';
 
 export async function POST(request: NextRequest) {
   try {
@@ -11,6 +10,10 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+
+    // Dynamic import for pdf-parse - use type assertion for ESM compatibility
+    const pdfParse = await import('pdf-parse');
+    const pdf = (pdfParse as any).default || pdfParse;
     const data = await pdf(buffer);
 
     return NextResponse.json({ text: data.text });
