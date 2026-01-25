@@ -1,36 +1,250 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Talent Screening Platform
 
-## Getting Started
+AI-powered candidate evaluation platform with text and voice screening capabilities.
 
-First, run the development server:
+## Features
 
-```bash
+- User authentication (email/password)
+- Job posting management
+- Job description upload (text or PDF)
+- Public job application links
+- Candidate submission system
+- AI-powered evaluation criteria generation (8 points)
+- Automated resume scoring
+- AI-powered voice interview question generation (8 questions)
+- Voice interview recording and transcription
+- Automated voice interview scoring
+- Sortable candidate dashboard
+- Email notifications for voice interview invites
+
+## Tech Stack
+
+- **Frontend**: Next.js 16, React 19, TypeScript (strict mode)
+- **UI**: shadcn/ui, Tailwind CSS
+- **Backend**: Supabase (PostgreSQL, Authentication, Storage)
+- **AI**: OpenAI (GPT-4o-mini for evaluation, Whisper for transcription)
+- **Testing**: Playwright for E2E tests
+- **Deployment**: Vercel
+
+## Prerequisites
+
+- Node.js 20+ and npm
+- Supabase account
+- OpenAI API key
+
+## Setup Instructions
+
+### 1. Clone and Install Dependencies
+
+\`\`\`bash
+cd recruiting
+npm install
+\`\`\`
+
+### 2. Set Up Supabase
+
+1. Create a new Supabase project at [supabase.com](https://supabase.com)
+2. Go to Project Settings > API to get your project URL and anon key
+3. Go to Project Settings > Database and copy the service role key (for admin operations)
+4. Run the database schema:
+   - Go to the SQL Editor in your Supabase dashboard
+   - Copy and paste the contents of \`supabase/schema.sql\`
+   - Execute the SQL
+
+### 3. Configure Environment Variables
+
+Copy \`.env.local.example\` to \`.env.local\`:
+
+\`\`\`bash
+cp .env.local.example .env.local
+\`\`\`
+
+Edit \`.env.local\` and add your credentials:
+
+\`\`\`env
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your-project-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+
+# OpenAI
+OPENAI_API_KEY=your-openai-api-key
+
+# App URL (for email links)
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+\`\`\`
+
+### 4. Run the Development Server
+
+\`\`\`bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+\`\`\`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## User Flow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### For Head of Talent (Hiring Manager)
 
-## Learn More
+1. **Sign Up/Sign In**
+   - Visit the root page (/)
+   - Create an account or sign in
 
-To learn more about Next.js, take a look at the following resources:
+2. **Create a Job**
+   - Click "Create New Job" from the dashboard
+   - Enter job title
+   - Add job description (paste text or upload PDF)
+   - Job is created as a draft
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Generate Evaluation Criteria**
+   - On the job detail page, click "Generate Criteria"
+   - AI generates 8 evaluation criteria based on the job description
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Generate Voice Interview Questions**
+   - Click "Generate Questions" on the job detail page
+   - AI generates 8 voice interview questions
 
-## Deploy on Vercel
+5. **Publish the Job**
+   - Click "Publish Job" to make it accessible via public link
+   - Copy the public link to share with candidates
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+6. **Review Submissions**
+   - View all candidate submissions in the submissions table
+   - Sort by name, email, resume score, or voice score
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+7. **Score Resumes**
+   - Click "Score Resume" next to a submission
+   - AI evaluates the resume against the 8 criteria
+   - View the detailed scorecard
+
+8. **Invite to Voice Interview**
+   - Click "Invite to Voice Interview" for qualified candidates
+   - Candidate receives an email with a unique link
+
+9. **Score Voice Interviews**
+   - After candidate completes the voice interview
+   - Click "Score Voice Interview"
+   - AI evaluates responses against the criteria
+
+### For Candidates
+
+1. **Submit Application**
+   - Visit the public job link
+   - Enter name and email
+   - Submit resume (paste text or upload PDF)
+   - Receive confirmation
+
+2. **Complete Voice Interview**
+   - Receive email with voice interview link
+   - Record answers to each question
+   - Submit completed interview
+   - Receive confirmation
+
+## Testing
+
+### Automated Tests
+
+Run the full test suite:
+
+\`\`\`bash
+npm test
+\`\`\`
+
+Run tests with UI:
+
+\`\`\`bash
+npm run test:ui
+\`\`\`
+
+Run tests in headed mode (see browser):
+
+\`\`\`bash
+npm run test:headed
+\`\`\`
+
+### Test Page
+
+Visit [http://localhost:3000/test](http://localhost:3000/test) to see the interactive test dashboard and run tests with a single button click.
+
+## Project Structure
+
+\`\`\`
+recruiting/
+├── src/
+│   ├── app/                    # Next.js app directory
+│   │   ├── api/               # API routes
+│   │   ├── apply/             # Public job application pages
+│   │   ├── auth/              # Authentication actions
+│   │   ├── dashboard/         # Protected dashboard pages
+│   │   ├── test/              # Test UI page
+│   │   └── voice-interview/   # Voice interview pages
+│   ├── components/            # React components
+│   │   └── ui/               # shadcn/ui components
+│   ├── lib/                   # Utility libraries
+│   │   ├── supabase/         # Supabase clients
+│   │   ├── types/            # TypeScript types
+│   │   ├── openai.ts         # OpenAI utilities
+│   │   └── utils.ts          # Helper functions
+│   └── middleware.ts          # Next.js middleware
+├── supabase/
+│   └── schema.sql            # Database schema
+├── tests/                     # Playwright tests
+├── .env.local                 # Environment variables (gitignored)
+└── .env.local.example        # Environment variables template
+\`\`\`
+
+## Database Schema
+
+### profiles
+- User profiles (extends Supabase auth.users)
+- Fields: id, email, full_name, role
+
+### jobs
+- Job postings
+- Fields: title, description, criteria, voice_questions, published, public_link_id
+
+### submissions
+- Candidate applications
+- Fields: candidate_email, resume_text, resume_score, voice_interview_answers, voice_interview_score
+
+## API Routes
+
+- \`POST /api/jobs\` - Create job
+- \`POST /api/jobs/[id]/publish\` - Publish/unpublish job
+- \`POST /api/jobs/[id]/criteria\` - Generate criteria
+- \`POST /api/jobs/[id]/voice-questions\` - Generate questions
+- \`POST /api/submissions\` - Submit application
+- \`POST /api/submissions/[id]/score-resume\` - Score resume
+- \`POST /api/submissions/[id]/voice-invite\` - Send voice invite
+- \`POST /api/submissions/[id]/score-voice\` - Score voice interview
+- \`POST /api/submissions/[id]/complete-voice\` - Complete voice interview
+- \`POST /api/upload-resume\` - Upload resume file
+- \`POST /api/upload-voice\` - Upload voice recording
+- \`POST /api/extract-pdf\` - Extract text from PDF
+- \`POST /api/transcribe\` - Transcribe audio
+
+## Deployment
+
+### Deploy to Vercel
+
+1. Push your code to GitHub
+2. Import the project in Vercel
+3. Add environment variables in Vercel project settings
+4. Deploy
+
+### Important Notes
+
+- Make sure to update \`NEXT_PUBLIC_APP_URL\` to your production URL
+- Configure email service for production (currently logs to console)
+- Supabase storage buckets must be created (done via schema.sql)
+
+## Development Notes
+
+- All TypeScript is in strict mode
+- The system is designed to be tightly scoped with minimal degrees of freedom
+- UI is clean and focused on the core user flow
+- Email notifications are currently logged to console (integrate a service like Resend for production)
+
+## License
+
+MIT
