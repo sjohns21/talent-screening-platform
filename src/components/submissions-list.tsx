@@ -30,6 +30,7 @@ interface Submission {
   voice_interview_completed: boolean;
   voice_interview_score: ScorePoint[] | null;
   voice_interview_invite_sent_at: string | null;
+  voice_interview_link_id: string | null;
   created_at: string;
 }
 
@@ -112,7 +113,12 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
         throw new Error('Failed to send invite');
       }
 
-      toast.success('Voice interview invite sent!');
+      const { voiceUrl } = await response.json();
+
+      // Copy link to clipboard
+      await navigator.clipboard.writeText(voiceUrl);
+
+      toast.success('Voice interview link created and copied to clipboard!');
       router.refresh();
     } catch (error) {
       console.error('Error sending invite:', error);
@@ -353,7 +359,22 @@ export function SubmissionsList({ jobId, submissions, criteria, voiceQuestions }
                         </Button>
                       )}
                       {submission.voice_interview_invite_sent_at && !submission.voice_interview_completed && (
-                        <Badge variant="secondary">Invited</Badge>
+                        <>
+                          <Badge variant="secondary">Invited</Badge>
+                          {submission.voice_interview_link_id && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={async () => {
+                                const link = `${window.location.origin}/voice-interview/${submission.voice_interview_link_id}`;
+                                await navigator.clipboard.writeText(link);
+                                toast.success('Link copied to clipboard!');
+                              }}
+                            >
+                              Copy Link
+                            </Button>
+                          )}
+                        </>
                       )}
                       {submission.voice_interview_completed && !submission.voice_interview_score && (
                         <Button
