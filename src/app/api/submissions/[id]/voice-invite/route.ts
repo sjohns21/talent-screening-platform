@@ -57,13 +57,16 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Failed to create invite' }, { status: 500 });
     }
 
-    // Send email (simplified - in production use a service like Resend or SendGrid)
-    await sendVoiceInviteEmail(
-      submission.candidate_email,
-      submission.candidate_name || 'Candidate',
-      job.title,
-      voiceUrl
-    );
+    // Email sending disabled for prototype - link is displayed in UI instead
+    // Uncomment when you have a verified domain in Resend
+    // await sendVoiceInviteEmail(
+    //   submission.candidate_email,
+    //   submission.candidate_name || 'Candidate',
+    //   job.title,
+    //   voiceUrl
+    // );
+
+    console.log('Voice interview link created:', voiceUrl);
 
     return NextResponse.json({ success: true, voiceUrl });
   } catch (error) {
