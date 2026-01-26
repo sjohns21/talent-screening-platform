@@ -4,6 +4,7 @@ import { createServiceClient } from '@/lib/supabase/service';
 import { nanoid } from 'nanoid';
 import { resend } from '@/lib/resend';
 import { VoiceInterviewInviteEmail } from '@/lib/emails/voice-interview-invite';
+import React from 'react';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -90,7 +91,7 @@ async function sendVoiceInviteEmail(
         candidateName: name,
         jobTitle: jobTitle,
         voiceUrl: voiceUrl,
-      }),
+      }) as React.ReactElement,
     });
 
     if (error) {
