@@ -77,14 +77,13 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 # Resend (Email Service)
 RESEND_API_KEY=your-resend-api-key
-FROM_EMAIL=onboarding@resend.dev
 \`\`\`
 
 **Getting a Resend API Key:**
 1. Sign up at [resend.com](https://resend.com)
 2. Create an API key in the dashboard
-3. For testing, use \`onboarding@resend.dev\` as FROM_EMAIL (no domain verification needed)
-4. For production, verify your domain and use your own email address
+3. Emails are sent from \`onboarding@resend.dev\` (hardcoded for prototype)
+4. For production, update the code to use your verified domain
 
 ### 4. Run the Development Server
 

@@ -80,7 +80,7 @@ async function sendVoiceInviteEmail(
 ) {
   try {
     const { data, error } = await resend.emails.send({
-      from: process.env.FROM_EMAIL || 'onboarding@resend.dev',
+      from: 'onboarding@resend.dev',
       to: email,
       subject: `Voice Interview Invitation for ${jobTitle}`,
       react: VoiceInterviewInviteEmail({
