@@ -23,6 +23,7 @@ AI-powered candidate evaluation platform with text and voice screening capabilit
 - **UI**: shadcn/ui, Tailwind CSS
 - **Backend**: Supabase (PostgreSQL, Authentication, Storage)
 - **AI**: OpenAI (GPT-4o-mini for evaluation, Whisper for transcription)
+- **Email**: Resend for transactional emails
 - **Testing**: Playwright for E2E tests
 - **Deployment**: Vercel
 
@@ -31,6 +32,7 @@ AI-powered candidate evaluation platform with text and voice screening capabilit
 - Node.js 20+ and npm
 - Supabase account
 - OpenAI API key
+- Resend account (for email notifications)
 
 ## Setup Instructions
 
@@ -72,7 +74,17 @@ OPENAI_API_KEY=your-openai-api-key
 
 # App URL (for email links)
 NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Resend (Email Service)
+RESEND_API_KEY=your-resend-api-key
+FROM_EMAIL=onboarding@resend.dev
 \`\`\`
+
+**Getting a Resend API Key:**
+1. Sign up at [resend.com](https://resend.com)
+2. Create an API key in the dashboard
+3. For testing, use \`onboarding@resend.dev\` as FROM_EMAIL (no domain verification needed)
+4. For production, verify your domain and use your own email address
 
 ### 4. Run the Development Server
 
@@ -181,9 +193,11 @@ recruiting/
 │   ├── components/            # React components
 │   │   └── ui/               # shadcn/ui components
 │   ├── lib/                   # Utility libraries
+│   │   ├── emails/           # Email templates
 │   │   ├── supabase/         # Supabase clients
 │   │   ├── types/            # TypeScript types
 │   │   ├── openai.ts         # OpenAI utilities
+│   │   ├── resend.ts         # Resend email client
 │   │   └── utils.ts          # Helper functions
 │   └── middleware.ts          # Next.js middleware
 ├── supabase/
@@ -235,15 +249,16 @@ recruiting/
 ### Important Notes
 
 - Make sure to update \`NEXT_PUBLIC_APP_URL\` to your production URL
-- Configure email service for production (currently logs to console)
+- Configure Resend with a verified domain for production email sending
 - Supabase storage buckets must be created (done via schema.sql)
+- Add all environment variables to Vercel project settings
 
 ## Development Notes
 
 - All TypeScript is in strict mode
 - The system is designed to be tightly scoped with minimal degrees of freedom
 - UI is clean and focused on the core user flow
-- Email notifications are currently logged to console (integrate a service like Resend for production)
+- Email notifications are sent via Resend with React email templates
 
 ## License
 

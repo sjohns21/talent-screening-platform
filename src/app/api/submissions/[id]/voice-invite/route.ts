@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { nanoid } from 'nanoid';
+import { resend } from '@/lib/resend';
+import { VoiceInterviewInviteEmail } from '@/lib/emails/voice-interview-invite';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -76,16 +78,27 @@ async function sendVoiceInviteEmail(
   jobTitle: string,
   voiceUrl: string
 ) {
-  // In a real app, use an email service
-  // For now, just log the email
-  console.log('='.repeat(60));
-  console.log('VOICE INTERVIEW INVITE EMAIL');
-  console.log('='.repeat(60));
-  console.log(`To: ${email}`);
-  console.log(`Subject: Voice Interview Invitation for ${jobTitle}`);
-  console.log(`\nDear ${name},\n`);
-  console.log(`You have been invited to complete a voice interview for the ${jobTitle} position.`);
-  console.log(`\nPlease click the link below to start your interview:`);
-  console.log(voiceUrl);
-  console.log('\n' + '='.repeat(60));
+  try {
+    const { data, error } = await resend.emails.send({
+      from: process.env.FROM_EMAIL || 'onboarding@resend.dev',
+      to: email,
+      subject: `Voice Interview Invitation for ${jobTitle}`,
+      react: VoiceInterviewInviteEmail({
+        candidateName: name,
+        jobTitle: jobTitle,
+        voiceUrl: voiceUrl,
+      }),
+    });
+
+    if (error) {
+      console.error('Error sending email:', error);
+      throw new Error(`Failed to send email: ${error.message}`);
+    }
+
+    console.log('Voice interview invite email sent successfully:', data?.id);
+    return data;
+  } catch (error) {
+    console.error('Error in sendVoiceInviteEmail:', error);
+    throw error;
+  }
 }
