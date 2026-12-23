@@ -262,3 +262,7 @@ recruiting/
 ## License
 
 MIT
+
+---
+
+Built by [Steve Johnson](https://steve-johnson.dev) — technical partner for AI-native products.
